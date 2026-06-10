@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>TaskManager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link th:href="@{/css/app.css}" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/tasks}">
+        <span class="dot"></span>
+        TaskManager
+    </a>
+    <div class="navbar-actions">
+        <button class="btn btn-primary" onclick="openModal()">
+            + Nueva tarea
+        </button>
+    </div>
+</nav>
+
+<!-- Main -->
+<div class="container">
+
+    <!-- Flash message -->
+    <div class="alert alert-success" th:if="${successMsg}">
+        ✓ <span th:text="${successMsg}"></span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-icon total">📋</div>
+            <div>
+                <div class="stat-label">Total</div>
+                <div class="stat-value"
+                     th:text="${totalCompleted + totalPending}">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon done">✅</div>
+            <div>
+                <div class="stat-label">Completadas</div>
+                <div class="stat-value" th:text="${totalCompleted}">0</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon pending">⏳</div>
+            <div>
+                <div class="stat-label">Pendientes</div>
+                <div class="stat-value" th:text="${totalPending}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task list -->
+    <div class="section-header">
+        <span class="section-title">Mis tareas</span>
+    </div>
+
+    <div class="task-list" th:if="${!tasks.isEmpty()}">
+        <div th:each="task : ${tasks}"
+             th:class="'task-card priority-' + ${task.priority} + (${task.completed} ? ' completed' : '')">
+
+            <!-- Toggle check -->
+            <form th:action="@{/tasks/{id}/toggle(id=${task.id})}" method="post" style="margin:0">
+                <button type="submit" class="task-check" title="Marcar como completada">
+                    <span th:if="${task.completed}">✓</span>
+                </button>
+            </form>
+
+            <!-- Body -->
+            <div class="task-body">
+                <div class="task-title" th:text="${task.title}">Título</div>
+                <div class="task-desc" th:if="${task.description != null and !task.description.isEmpty()}"
+                     th:text="${task.description}"></div>
+                <div class="task-meta">
+                    <span th:class="'badge badge-' + ${task.priority}"
+                          th:text="${task.priority}">MEDIA</span>
+                    <span class="badge badge-done" th:if="${task.completed}">Completada</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="task-actions">
+                <a th:href="@{/tasks/{id}/edit(id=${task.id})}"
+                   class="btn btn-ghost btn-sm" title="Editar">✏️</a>
+                <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post" style="margin:0"
+                      onsubmit="return confirm('¿Eliminar esta tarea?')">
+                    <button type="submit" class="btn btn-danger btn-sm" title="Eliminar">🗑</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" th:if="${tasks.isEmpty()}">
+        <div class="empty-icon">📭</div>
+        <p>No hay tareas todavía. ¡Crea tu primera!</p>
+    </div>
+
+</div>
+
+<!-- Modal Nueva Tarea -->
+<div class="modal-backdrop" id="modalBackdrop"
+     th:classappend="${showModal != null and showModal} ? ' active' : ''">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span class="modal-title">Nueva tarea</span>
+            <button class="btn-close" onclick="closeModal()">✕</button>
+        </div>
+
+        <form th:action="@{/tasks/create}" th:object="${newTask}" method="post">
+            <div class="form-group">
+                <label for="title">Título *</label>
+                <input type="text" id="title" th:field="*{title}"
+                       th:class="${#fields.hasErrors('title')} ? 'input-error' : ''"
+                       placeholder="¿Qué necesitas hacer?"/>
+                <div class="field-error" th:if="${#fields.hasErrors('title')}"
+                     th:errors="*{title}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Descripción</label>
+                <textarea id="description" th:field="*{description}"
+                          placeholder="Detalles opcionales..."></textarea>
+                <div class="field-error" th:if="${#fields.hasErrors('description')}"
+                     th:errors="*{description}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Prioridad</label>
+                <select id="priority" th:field="*{priority}">
+                    <option value="ALTA">🔴 Alta</option>
+                    <option value="MEDIA">🟡 Media</option>
+                    <option value="BAJA">🔵 Baja</option>
+                </select>
+            </div>
+
+            <div class="form-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Crear tarea</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const backdrop = document.getElementById('modalBackdrop');
+    function openModal()  { backdrop.classList.add('active'); }
+    function closeModal() { backdrop.classList.remove('active'); }
+    backdrop.addEventListener('click', closeModal);
+
+    // Auto-close alert
+    const alert = document.querySelector('.alert');
+    if (alert) setTimeout(() => alert.style.opacity = '0', 3000);
+</script>
+</body>
+</html>

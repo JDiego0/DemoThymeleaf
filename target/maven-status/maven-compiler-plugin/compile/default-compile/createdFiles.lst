@@ -1,0 +1,6 @@
+com\demo\tasks\model\Task.class
+com\demo\tasks\TasksApplication.class
+com\demo\tasks\service\TaskService.class
+com\demo\tasks\model\Task$Priority.class
+com\demo\tasks\controller\TaskController.class
+com\demo\tasks\controller\HomeController.class

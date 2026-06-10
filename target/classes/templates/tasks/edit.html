@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Editar tarea — TaskManager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link th:href="@{/css/app.css}" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/tasks}">
+        <span class="dot"></span>
+        TaskManager
+    </a>
+    <div class="navbar-actions">
+        <a th:href="@{/tasks}" class="btn btn-ghost">← Volver</a>
+    </div>
+</nav>
+
+<div class="container" style="max-width: 600px;">
+    <div class="page-header">
+        <div class="page-title">Editar tarea</div>
+        <div class="page-subtitle" th:text="'ID: ' + ${task.id}"></div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/tasks/{id}/edit(id=${task.id})}" th:object="${task}" method="post">
+
+            <div class="form-group">
+                <label for="title">Título *</label>
+                <input type="text" id="title" th:field="*{title}"
+                       th:class="${#fields.hasErrors('title')} ? 'input-error' : ''"
+                       placeholder="Título de la tarea"/>
+                <div class="field-error" th:if="${#fields.hasErrors('title')}"
+                     th:errors="*{title}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Descripción</label>
+                <textarea id="description" th:field="*{description}"
+                          placeholder="Descripción opcional..."></textarea>
+                <div class="field-error" th:if="${#fields.hasErrors('description')}"
+                     th:errors="*{description}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Prioridad</label>
+                <select id="priority" th:field="*{priority}">
+                    <option value="ALTA">🔴 Alta</option>
+                    <option value="MEDIA">🟡 Media</option>
+                    <option value="BAJA">🔵 Baja</option>
+                </select>
+            </div>
+
+            <div class="form-footer">
+                <a th:href="@{/tasks}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
